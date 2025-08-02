@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1f1f1f 100%);
+            color: #00ffcc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00ffcc;
+        }
+
+        form {
+            margin-top: 20px;
+            width: 80%;
+            max-width: 600px;
+            background-color: rgba(0, 255, 204, 0.05);
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 15px #00ffcc44;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #00ffff;
+            font-size: 1.2rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background-color: #000;
+            color: #0ff;
+            border: 1px solid #00ffcc;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 1rem;
+        }
+
+        button {
+            margin-top: 15px;
+            background-color: #00ffcc;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #00e6b8;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            width: 80%;
+            max-width: 700px;
+            border: 1px solid #00ffcc;
+            border-radius: 10px;
+            background-color: rgba(0, 255, 204, 0.05);
+            box-shadow: 0 0 10px #00ffcc44;
+        }
+
+        .result-box p {
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        canvas {
+            margin-top: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        /* Background animation */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif') repeat;
+            background-size: cover;
+            opacity: 0.08;
+            z-index: -1;
+            animation: pulse 15s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.08; }
+            50% { opacity: 0.15; }
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Hacker Sentiment Analyzer</h1>
+
+    <form method="POST">
+        <label for="text">Enter your text below:</label>
+        <textarea name="text" id="text" rows="6" cols="40" placeholder="Type something to analyze...">{{ request.form['text'] if request.form.get('text') else '' }}</textarea>
+        <button type="submit">Analyze</button>
+        <button type="reset">Clear</button>
+
+    </form>
+
+    {% if result %}
+        <div class="result-box">
+            <p><strong>Original Text:</strong><br> {{ result.original }}</p>
+            <p><strong>Sentiment:</strong> {{ result.sentiment }}</p>
+            <p><strong>Polarity:</strong> {{ result.polarity }}</p>
+            <p><strong>Subjectivity:</strong> {{ result.subjectivity }}</p>
+        </div>
+
+        <canvas id="sentimentChart"></canvas>
+
+        <script>
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Positive', 'Negative', 'Neutral'],
+                    datasets: [{
+                        label: 'Sentiment Distribution',
+                        data: [
+                            {{ result.positive | default(0) }},
+                            {{ result.negative | default(0) }},
+                            {{ result.neutral | default(0) }}
+                        ],
+                        backgroundColor: ['#00ff00', '#ff0040', '#cccccc'],
+                        borderColor: '#222',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#00ffff'
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+</body>
+</html>
